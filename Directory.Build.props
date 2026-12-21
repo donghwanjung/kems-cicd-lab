@@ -1,0 +1,11 @@
+<Project>
+  <!-- [2026-12-21] SCA gate: NuGet Audit checks direct and transitive packages against known
+       vulnerabilities at restore time. Severity warnings NU1901-NU1904 (low..critical) are
+       promoted to errors, so a vulnerable package fails the local build and the CI pipeline. -->
+  <PropertyGroup>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+    <WarningsAsErrors>$(WarningsAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsAsErrors>
+  </PropertyGroup>
+</Project>
