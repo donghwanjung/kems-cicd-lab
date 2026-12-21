@@ -1,0 +1,58 @@
+# CI pipeline for the CI/CD lab sample app.
+# Triggered by pushes to main and by pull requests targeting main (GitHub -> Azure Pipelines).
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  buildConfiguration: Release
+
+steps:
+  - task: UseDotNet@2
+    displayName: Install .NET SDK 9
+    inputs:
+      packageType: sdk
+      version: 9.0.x
+
+  - script: dotnet restore
+    displayName: Restore
+
+  - script: dotnet build --no-restore -c $(buildConfiguration)
+    displayName: Build
+
+  - script: >
+      dotnet test --no-build -c $(buildConfiguration)
+      --logger trx --results-directory $(Agent.TempDirectory)/TestResults
+      --collect:"XPlat Code Coverage"
+    displayName: Test (with coverage)
+
+  - task: PublishTestResults@2
+    displayName: Publish test results
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: VSTest
+      testResultsFiles: '$(Agent.TempDirectory)/TestResults/*.trx'
+
+  - task: PublishCodeCoverageResults@2
+    displayName: Publish code coverage
+    condition: succeededOrFailed()
+    inputs:
+      summaryFileLocation: '$(Agent.TempDirectory)/TestResults/**/coverage.cobertura.xml'
+
+  - script: dotnet publish src/CicdLab.Web -c $(buildConfiguration) --no-build -o $(Build.ArtifactStagingDirectory)/web
+    displayName: Publish app
+
+  - task: PublishBuildArtifacts@1
+    displayName: Upload build artifact
+    inputs:
+      PathtoPublish: $(Build.ArtifactStagingDirectory)/web
+      ArtifactName: web

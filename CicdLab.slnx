@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CicdLab.Web/CicdLab.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CicdLab.Tests/CicdLab.Tests.csproj" />
+  </Folder>
+</Solution>
